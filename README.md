@@ -6,6 +6,9 @@ Built as a learning and portfolio project to demonstrate idiomatic Rust systems 
 
 ---
 
+## Project Related
+https://github.com/jvalsesia/logger-generator-python
+
 ## Architecture
 
 ```
