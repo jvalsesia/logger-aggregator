@@ -5,6 +5,7 @@ use tokio::net::TcpStream;
 use tokio_util::sync::CancellationToken;
 use tracing::{debug, info, warn};
 
+use crate::parser::parse_log_line;
 use crate::registry::Registry;
 
 /// Handles one TCP client connection.
@@ -34,9 +35,23 @@ pub async fn handle(
                         let byte_len = line.len() as u64 + 1; // +1 for the stripped '\n'
                         registry.add_bytes(byte_len);
 
-                        // TODO (Milestone 2): parse the line into a LogEntry.
-                        // TODO (Milestone 3): send LogEntry into the MPSC channel.
-                        debug!(conn_id, raw = %line, "received line");
+                        match parse_log_line(&line) {
+                            Ok(entry) => {
+                                registry.add_messages(1);
+                                // TODO (Milestone 3): send entry.into_owned() into the MPSC channel.
+                                debug!(
+                                    conn_id,
+                                    ts  = entry.timestamp,
+                                    lvl = %entry.level,
+                                    svc = entry.service,
+                                    msg = entry.message,
+                                    "parsed entry"
+                                );
+                            }
+                            Err(e) => {
+                                warn!(conn_id, error = %e, raw = %line, "malformed log line, skipping");
+                            }
+                        }
                     }
                     Ok(None) => {
                         // Client closed the connection.

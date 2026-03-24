@@ -1,6 +1,8 @@
 mod config;
 mod connection;
+mod parser;
 mod registry;
+mod types;
 
 use std::sync::Arc;
 use tokio::net::TcpListener;
